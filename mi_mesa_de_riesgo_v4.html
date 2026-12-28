@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JOURNAL TRADING</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            tbg: '#0b0e14',
+            tcard: '#141923',
+            tborder: '#262e3d',
+            tgold: '#e3b341',
+            tgreen: '#2ea043',
+            tred: '#f85149',
+            tblue: '#58a6ff',
+            tmuted: '#8b949e'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0b0e14;
+      color: #e6edf3;
+      font-family: 'Inter', sans-serif;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0e14; }
+    ::-webkit-scrollbar-thumb { background: #262e3d; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #e3b341; }
+
+    .nav-btn.active {
+      background-color: rgba(227, 179, 65, 0.14);
+      color: #e3b341;
+      border: 1px solid rgba(227, 179, 65, 0.45);
+      box-shadow: 0 0 12px rgba(227, 179, 65, 0.12);
+    }
+    .glass-card {
+      background-color: #141923;
+      border: 1px solid #262e3d;
+      border-radius: 0.75rem;
+    }
+    .amber-cell {
+      background-color: rgba(227, 179, 65, 0.08);
+      border: 1px solid rgba(227, 179, 65, 0.30);
+    }
+    .cal-day-pos {
+      background: linear-gradient(180deg, rgba(46, 160, 67, 0.22) 0%, rgba(46, 160, 67, 0.08) 100%);
+      border-color: rgba(46, 160, 67, 0.45);
+    }
+    .cal-day-neg {
+      background: linear-gradient(180deg, rgba(248, 81, 73, 0.22) 0%, rgba(248, 81, 73, 0.08) 100%);
+      border-color: rgba(248, 81, 73, 0.45);
+    }
+    .cal-day-other {
+      background-color: #0e131b;
+      opacity: 0.4;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { opacity: 0.6; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- Toast / Message Box -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Barra de navegación superior fija -->
+  <header class="sticky top-0 z-40 bg-[#141923]/95 backdrop-blur border-b border-[#262e3d] w-full">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Marca -->
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-[#e3b341]/15 border border-[#e3b341]/40 flex items-center justify-center text-[#e3b341] font-extrabold text-xs">MR</div>
+        <div>
+          <h1 class="text-sm font-bold text-white leading-tight tracking-tight">JOURNAL TRADING</h1>
+        </div>
+      </div>
+
+      <!-- 5 pestañas en barra horizontal (escritorio) -->
+      <nav class="hidden lg:flex items-center gap-1.5">
+        <button data-tab="panel" class="nav-btn active flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold text-[#8b949e] hover:bg-[#1c2433] hover:text-white border border-transparent transition whitespace-nowrap">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          Panel Principal
+        </button>
+        <button data-tab="journal" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold text-[#8b949e] hover:bg-[#1c2433] hover:text-white border border-transparent transition whitespace-nowrap">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          Journal &amp; Calendario
+        </button>
+        <button data-tab="track" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold text-[#8b949e] hover:bg-[#1c2433] hover:text-white border border-transparent transition whitespace-nowrap">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Track Record
+        </button>
+        <button data-tab="calc" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold text-[#8b949e] hover:bg-[#1c2433] hover:text-white border border-transparent transition whitespace-nowrap">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          Calculadora Posición
+        </button>
+        <button data-tab="telegram" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold text-[#8b949e] hover:bg-[#1c2433] hover:text-white border border-transparent transition whitespace-nowrap">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+          Bot de Telegram
+        </button>
+      </nav>
+
+      <!-- Reloj compacto + botón móvil -->
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="hidden sm:flex items-center gap-2 bg-[#0b0e14] rounded-lg px-3 py-1.5 border border-[#262e3d]">
+          <div class="text-right">
+            <div class="flex items-center gap-1.5 justify-end">
+              <span class="text-[10px] text-[#8b949e]">COL / NY</span>
+              <span id="ny-badge" class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#2ea043]/15 text-[#2ea043]">--</span>
+            </div>
+            <div id="live-clock" class="text-xs font-extrabold text-white font-mono leading-tight">00:00:00</div>
+          </div>
+        </div>
+        <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-lg bg-[#0b0e14] border border-[#262e3d] text-[#e6edf3]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Menú desplegable móvil -->
+  <aside id="sidebar" class="lg:hidden fixed inset-y-0 left-0 z-50 w-64 bg-[#141923] border-r border-[#262e3d] flex flex-col justify-between transform -translate-x-full transition-transform duration-200 ease-in-out">
+    <div>
+      <div class="flex items-center justify-between px-4 py-3 border-b border-[#262e3d]">
+        <span class="text-xs font-bold text-[#e3b341] uppercase tracking-wider">Menú Principal</span>
+        <button id="mobile-close-btn" class="p-1 text-[#8b949e] hover:text-white">✕</button>
+      </div>
+      <nav class="mt-4 flex flex-col gap-1 px-2">
+        <button data-tab="panel" class="nav-btn active flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-[#8b949e] hover:bg-[#1c2433] hover:text-white transition text-left w-full">Panel Principal</button>
+        <button data-tab="journal" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-[#8b949e] hover:bg-[#1c2433] hover:text-white transition text-left w-full">Journal &amp; Calendario</button>
+        <button data-tab="track" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-[#8b949e] hover:bg-[#1c2433] hover:text-white transition text-left w-full">Track Record</button>
+        <button data-tab="calc" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-[#8b949e] hover:bg-[#1c2433] hover:text-white transition text-left w-full">Calculadora Posición</button>
+        <button data-tab="telegram" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-[#8b949e] hover:bg-[#1c2433] hover:text-white transition text-left w-full">Bot de Telegram</button>
+      </nav>
+    </div>
+    <div class="p-4 border-t border-[#262e3d] flex items-center justify-between text-[11px] text-[#8b949e]">
+      <span>Persistencia localStorage</span>
+      <span class="w-2 h-2 rounded-full bg-[#2ea043]"></span>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 p-4 sm:p-6 max-w-[1600px] mx-auto w-full space-y-6">
+
+    <!-- ==================== TAB 1: PANEL PRINCIPAL ==================== -->
+    <section id="tab-panel" class="tab-content space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-extrabold text-white tracking-tight">Panel Principal</h2>
+          <p class="text-sm text-[#8b949e] mt-0.5">Tanque de Oxígeno, Guardia Anti-Revancha y métricas en vivo de tu cuenta.</p>
+        </div>
+        <button id="toggle-cfg-btn" class="px-4 py-2 rounded-lg bg-[#141923] border border-[#262e3d] hover:border-[#e3b341] text-xs font-semibold text-[#e6edf3] transition">
+          ⚙ Ajustar Reglas
+        </button>
+      </div>
+
+      <!-- Configuración desplegable -->
+      <div id="cfg-box" class="hidden glass-card p-5 border-[#e3b341]/40">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <label class="block text-xs text-[#8b949e] mb-1">Capital Inicial ($)</label>
+            <input id="cfg-initial" type="number" step="100" class="w-full bg-[#0b0e14] border border-[#262e3d] rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#e3b341]" />
+          </div>
+          <div>
+            <label class="block text-xs text-[#8b949e] mb-1">Límite Pérdida Diaria ($)</label>
+            <input id="cfg-daily-limit" type="number" step="10" class="w-full bg-[#0b0e14] border border-[#262e3d] rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#e3b341]" />
+          </div>
+          <div>
+            <label class="block text-xs text-[#8b949e] mb-1">Drawdown Máximo ($)</label>
+            <input id="cfg-max-dd" type="number" step="50" class="w-full bg-[#0b0e14] border border-[#262e3d] rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#e3b341]" />
+          </div>
+          <div>
+            <label class="block text-xs text-[#8b949e] mb-1">Límite Pérdidas / Día</label>
+            <input id="cfg-max-losses" type="number" step="1" min="1" class="w-full bg-[#0b0e14] border border-[#262e3d] rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#e3b341]" />
+          </div>
+        </div>
+        <div class="flex justify-end mt-4">
+          <button id="save-cfg-btn" class="px-4 py-2 rounded-lg bg-[#e3b341] text-[#0b0e14] font-bold text-xs hover:bg-[#f2c94c] transition">Guardar Reglas</button>
+        </div>
+      </div>
+
+      <!-- 4 KPIs -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass-card p-5">
+          <p class="text-[11px] font-semibold text-[#8b949e] uppercase">Balance Actual</p>
+          <p id="p-balance" class="text-2xl font-extrabold text-white mt-2">$25,000.00</p>
+          <p id="p-balance-sub" class="text-xs text-[#8b949e] mt-1">Inicial: $25,000.00</p>
+        </div>
+        <div class="glass-card p-5">
+          <p class="text-[11px] font-semibold text-[#8b949e] uppercase">P&amp;L Acumulado</p>
+          <p id="p-net" class="text-2xl font-extrabold text-[#2ea043] mt-2">$0.00</p>
+          <p id="p-net-sub" class="text-xs text-[#8b949e] mt-1">0 operaciones totales</p>
+        </div>
+        <div class="glass-card p-5">
+          <p class="text-[11px] font-semibold text-[#8b949e] uppercase">Resultado de Hoy</p>
+          <p id="p-today-pnl" class="text-2xl font-extrabold text-white mt-2">$0.00</p>
+          <p id="p-today-ops" class="text-xs text-[#8b949e] mt-1">0 ops hoy</p>
+        </div>
+        <!-- TARJETA WIN RATE PREMIUM CON GRÁFICO DONUT EN VIVO -->
+        <div class="glass-card p-5 flex items-center justify-between gap-3 relative overflow-hidden">
+          <div class="min-w-0 z-10">
+            <p class="text-[11px] font-semibold text-[#8b949e] uppercase tracking-wide">Win Rate Global</p>
+            <p id="p-wr" class="text-2xl font-extrabold text-[#58a6ff] mt-2 leading-none">0%</p>
+            <p id="p-wl" class="text-[11px] mt-2 font-medium leading-snug"><span class="text-[#2ea043]">0 ganadas</span> · <span class="text-[#f85149]">0 perdidas</span></p>
+            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 mt-2 text-[9px] font-semibold text-[#8b949e] uppercase tracking-wider">
+              <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-[#2ea043]"></span>G</span>
+              <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-[#f85149]"></span>P</span>
+              <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-[#e3b341]"></span>BE</span>
+            </div>
+          </div>
+          <div class="relative w-[84px] h-[84px] shrink-0">
+            <canvas id="wr-donut-canvas" width="84" height="84" class="w-full h-full block"></canvas>
+            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+              <span id="wr-donut-total" class="text-sm font-extrabold text-white leading-none">0</span>
+              <span class="text-[8px] font-bold text-[#8b949e] uppercase tracking-widest mt-0.5">OPS</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tanque de Oxígeno (Diario y Máximo) -->
+      <div class="glass-card p-6 space-y-5">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#2ea043]" id="ox-dot"></span>
+          Tanque de Oxígeno (Drawdown Diario y Máximo)
+        </h3>
+
+        <div>
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="font-semibold text-[#e6edf3]">Oxígeno Diario</span>
+            <span id="ox-daily-label" class="font-bold text-[#2ea043]">$500.00 disponibles / $500.00</span>
+          </div>
+          <div class="w-full h-4 bg-[#0b0e14] rounded-full border border-[#262e3d] overflow-hidden p-0.5">
+            <div id="ox-daily-bar" class="h-full rounded-full bg-[#2ea043] transition-all duration-500" style="width:100%"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="font-semibold text-[#e6edf3]">Oxígeno Máximo (Drawdown Total)</span>
+            <span id="ox-max-label" class="font-bold text-[#58a6ff]">$1,500.00 disponibles / $1,500.00</span>
+          </div>
+          <div class="w-full h-4 bg-[#0b0e14] rounded-full border border-[#262e3d] overflow-hidden p-0.5">
+            <div id="ox-max-bar" class="h-full rounded-full bg-[#58a6ff] transition-all duration-500" style="width:100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Guardia Anti-Revancha -->
+      <div id="bastion-card" class="glass-card p-6 border-l-4 border-l-[#2ea043]">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-white">🛡️ Guardia Anti-Revancha</h3>
+            <p id="bastion-desc" class="text-sm text-[#8b949e] mt-1">Pérdidas de hoy: 0 / 2 permitidas. Disciplina bajo control.</p>
+          </div>
+          <span id="bastion-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-[#2ea043]/15 text-[#2ea043] self-start sm:self-center">OPERATIVO</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: CALCULADORA MULTI-MERCADO ==================== -->
+    <section id="tab-calc" class="tab-content hidden space-y-6">
+      <div>
+        <h2 class="text-2xl font-extrabold text-white tracking-tight">Calculadora de Posición Multi-Mercado</h2>
+        <p class="text-sm text-[#8b949e] mt-0.5">Lote exacto, SL, Parcial 1:3, TP 1:5, checklist SMC de 5 confluencias y envío a Telegram.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 glass-card p-6 space-y-4">
+          <div>
+            <label class="block text-xs text-[#8b949e] mb-1">Activo</label>
+            <select id="calc-asset" class="w-full bg-[#0b0e14] border border-[#262e3d] rounded-lg px-3 py-2.5 text-sm text-white outline-none focus:border-[#e3b341]">
+              <option value="XAUUSD">XAU/USD (Oro)</option>
+              <option value="US100">US100</option>
+              <option value="US30">US30</option>
+              <option value="US500">US500</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-[#8b949e] mb-1">Tipo de Riesgo</label>
+              <select id="calc-risk-mode" class="w-full bg-[#0b0e14] border border-[#262e3d] rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#e3b341]">
+                <option value="pct">Porcentaje (%)</option>
+                <option value="usd">Fijo en USD ($)</option>
+              </select>
+            </div>
+            <div>
+              <label id="calc-risk-label" class="block text-xs text-[#8b949e] mb-1">Riesgo (%)</label>
+              <input id="calc-risk-val" type="number" step="0.1" value="0.5" class="w-full bg-[#0b0e14] border border-[#262e3d] rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#e3b341]" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-[#8b949e] mb-1">Stop Loss (pips)</label>
+              <input id="calc-sl-pips" type="number" value="30" min="1" class="w-full bg-[#0b0e14] border border-[#262e3d] rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#e3b341]" />
+            </div>
+            <div>
+              <label class="block text-xs text-[#8b949e] mb-1">Precio Entrada</label>
+              <input id="calc-entry" type="number" step="0.01" value="2650.00" class="w-full bg-[#0b0e14] border border-[#262e3d] rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#e3b341]" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <button type="button" id="dir-buy" class="py-2.5 rounded-lg font-bold text-sm border border-[#2ea043] bg-[#2ea043]/20 text-[#2ea043]">🟢 COMPRA</button>
+            <button type="button" id="dir-sell" class="py-2.5 rounded-lg font-bold text-sm border border-[#262e3d] bg-[#0b0e14] text-[#8b949e]">🔴 VENTA</button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-5">
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div class="glass-card p-4 border-[#e3b341]/50">
+              <p class="text-[10px] text-[#8b949e] uppercase">Lote Exacto</p>
+              <p id="c-lot" class="text-2xl font-extrabold text-[#e3b341] mt-1">0.41</p>
+            </div>
+            <div class="glass-card p-4">
+              <p class="text-[10px] text-[#8b949e] uppercase">Riesgo USD</p>
+              <p id="c-risk-usd" class="text-2xl font-extrabold text-white mt-1">$125.00</p>
+            </div>
+            <div class="glass-card p-4 col-span-2 sm:col-span-1">
+              <p class="text-[10px] text-[#8b949e] uppercase">Stop Loss</p>
+              <p id="c-sl" class="text-xl font-extrabold text-[#f85149] mt-1">2647.00</p>
+            </div>
+            <div class="glass-card p-4 col-span-2 sm:col-span-2">
+              <p class="text-[10px] text-[#8b949e] uppercase">Parcial 50% en 1:3 (+BE)</p>
+              <p id="c-tp1" class="text-xl font-extrabold text-[#2ea043] mt-1">2659.00</p>
+            </div>
+            <div class="glass-card p-4 col-span-2 sm:col-span-1">
+              <p class="text-[10px] text-[#8b949e] uppercase">TP Final 1:5</p>
+              <p id="c-tp2" class="text-xl font-extrabold text-[#2ea043] mt-1">2665.00</p>
+            </div>
+          </div>
+
+          <div class="glass-card p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-white">Checklist SMC (5 Confluencias)</h3>
+              <span id="c-check-badge" class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-[#f85149]/15 text-[#f85149]">RIESGOSA (0/5)</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <label class="flex items-center gap-2 p-2.5 rounded-lg bg-[#0b0e14] border border-[#262e3d] cursor-pointer"><input type="checkbox" class="smc-cb accent-[#e3b341] w-4 h-4"> Estructura / Zona H1 clara</label>
+              <label class="flex items-center gap-2 p-2.5 rounded-lg bg-[#0b0e14] border border-[#262e3d] cursor-pointer"><input type="checkbox" class="smc-cb accent-[#e3b341] w-4 h-4"> Retroceso 50%–85% M15</label>
+              <label class="flex items-center gap-2 p-2.5 rounded-lg bg-[#0b0e14] border border-[#262e3d] cursor-pointer"><input type="checkbox" class="smc-cb accent-[#e3b341] w-4 h-4"> Barrido de liquidez M1/M5</label>
+              <label class="flex items-center gap-2 p-2.5 rounded-lg bg-[#0b0e14] border border-[#262e3d] cursor-pointer"><input type="checkbox" class="smc-cb accent-[#e3b341] w-4 h-4"> Sin noticias fuertes 15 min</label>
+              <label class="flex items-center gap-2 p-2.5 rounded-lg bg-[#0b0e14] border border-[#262e3d] cursor-pointer sm:col-span-2"><input type="checkbox" class="smc-cb accent-[#e3b341] w-4 h-4"> En horario de sesión (9:00–11:00 AM COL/NY)</label>
+            </div>
+            <div class="flex flex-wrap gap-3 mt-4">
+              <button id="send-tg-btn" class="flex-1 py-2.5 px-4 rounded-lg bg-[#e3b341] text-[#0b0e14] font-bold text-sm hover:bg-[#f2c94c] transition">Enviar Señal a Telegram</button>
+              <button id="copy-tg-btn" class="py-2.5 px-4 rounded-lg bg-[#0b0e14] border border-[#262e3d] text-white font-semibold text-sm hover:border-[#e3b341] transition">Copiar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: JOURNAL AUTOMÁTICO + CALENDARIO INTEGRADO ==================== -->
+    <section id="tab-journal" class="tab-content hidden space-y-5">
+      <div>
+        <h2 class="text-2xl font-extrabold text-white tracking-tight">Journal Automático (Bitácora) &amp; Trading Calendar</h2>
+        <p class="text-sm text-[#8b949e] mt-0.5">Todo integrado en una sola vista: registro, 5 diagnósticos, calendario mensual, tabla diaria ámbar y gráficas en vivo.</p>
+      </div>
+
+      <div class="glass-card p-5">
+        <h3 class="text-xs font-extrabold text-[#e3b341] uppercase tracking-wider mb-3">+ Registrar Nueva Operación</h3>
+        <form id="trade-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+          <div>
+            <label class="block text-[10px] text-[#8b949e] mb-1 uppercase">Fecha</label>
+            <input id="f-date" type="date" required class="w-full bg-[#0b0e14] border border-[#262e3d] rounded-lg px-2.5 py-2 text-xs text-white outline-none focus:border-[#e3b341]" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-[#8b949e] mb-1 uppercase">Activo</label>
+            <select id="f-asset" class="w-full bg-[#0b0e14] border border-[#262e3d] rounded-lg px-2.5 py-2 text-xs text-white outline-none focus:border-[#e3b341]">
+              <option value="XAU/USD">XAU/USD</option>
+              <option value="US100">US100</option>
+              <option value="US30">US30</option>
+              <option value="US500">US500</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] text-[#8b949e] mb-1 uppercase">Dirección</label>
+            <select id="f-dir" class="w-full bg-[#0b0e14] border border-[#262e3d] rounded-lg px-2.5 py-2 text-xs text-white outline-none focus:border-[#e3b341]">
+              <option value="Compra">Compra</option>
+              <option value="Venta">Venta</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] text-[#8b949e] mb-1 uppercase">Estrategia</label>
+            <select id="f-strategy" class="w-full bg-[#0b0e14] border border-[#262e3d] rounded-lg px-2.5 py-2 text-xs text-white outline-none focus:border-[#e3b341]">
+              <option value="REVERSION">REVERSION</option>
+              <option value="SMC M15 → M1">SMC M15 → M1</option>
+              <option value="Liquidez NY">Liquidez NY</option>
+              <option value="Ruptura y Retesteo">Ruptura y Retesteo</option>
+              <option value="Extremos H1">Extremos H1</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] text-[#8b949e] mb-1 uppercase">P&amp;L (USD)</label>
+            <input id="f-pnl" type="number" step="0.01" placeholder="ej. 375 o -125" required class="w-full bg-[#0b0e14] border border-[#262e3d] rounded-lg px-2.5 py-2 text-xs text-white outline-none focus:border-[#e3b341]" />
+          </div>
+          <div class="flex items-end">
+            <button type="submit" class="w-full py-2 rounded-lg bg-[#e3b341] text-[#0b0e14] font-bold text-xs hover:bg-[#f2c94c] transition">Guardar</button>
+          </div>
+          <div class="sm:col-span-2 lg:col-span-6">
+            <input id="f-notes" type="text" placeholder="Notas (opcional): razón de entrada, emociones, confluencias..." class="w-full bg-[#0b0e14] border border-[#262e3d] rounded-lg px-3 py-1.5 text-xs text-white outline-none focus:border-[#e3b341]" />
+          </div>
+        </form>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="glass-card p-4 border-t-2 border-t-[#f85149]">
+          <p class="text-[11px] font-semibold text-[#8b949e]">1. Tu fuga principal</p>
+          <p id="d-leak-asset" class="text-lg font-extrabold text-[#f85149] mt-1.5">--</p>
+          <p id="d-leak-amt" class="text-xs text-[#8b949e] mt-0.5">$0.00</p>
+        </div>
+        <div class="glass-card p-4 border-t-2 border-t-[#2ea043]">
+          <p class="text-[11px] font-semibold text-[#8b949e]">2. Mejor / Peor activo</p>
+          <p id="d-best" class="text-xs font-bold text-[#2ea043] mt-1.5">Mejor: --</p>
+          <p id="d-worst" class="text-xs font-bold text-[#f85149] mt-1">Peor: --</p>
+        </div>
+        <div class="glass-card p-4 border-t-2 border-t-[#e3b341]">
+          <p class="text-[11px] font-semibold text-[#8b949e]">3. P&amp;L Promedio</p>
+          <p id="d-avg" class="text-lg font-extrabold text-white mt-1.5">$0.00</p>
+          <p class="text-xs text-[#8b949e] mt-0.5">Por operación</p>
+        </div>
+        <div class="glass-card p-4 border-t-2 border-t-[#58a6ff]">
+          <p class="text-[11px] font-semibold text-[#8b949e]">4. Operaciones totales</p>
+          <p id="d-total-ops" class="text-lg font-extrabold text-[#58a6ff] mt-1.5">0</p>
+          <p class="text-xs text-[#8b949e] mt-0.5">Registradas</p>
+        </div>
+        <div class="glass-card p-4 border-t-2 border-t-[#58a6ff]">
+          <p class="text-[11px] font-semibold text-[#8b949e]">5. Win Rate / PF / DD</p>
+          <p id="d-wr-pf" class="text-base font-extrabold text-white mt-1.5">0% WR | PF 0.00</p>
+          <p id="d-wl-counts" class="text-xs font-semibold mt-1">
+            <span class="text-[#2ea043]">0 ganadas</span> · <span class="text-[#f85149]">0 perdidas</span>
+          </p>
+          <p id="d-dd" class="text-[11px] text-[#8b949e] mt-1">DD actual: $0.00</p>
+        </div>
+      </div>
+
+      <div class="glass-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <p class="text-[10px] font-bold tracking-[0.2em] text-[#58a6ff] uppercase">TRADING CALENDAR</p>
+          <h3 id="cal-title" class="text-xl font-extrabold text-white">Diciembre 2026</h3>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-2 bg-[#0b0e14] border border-[#262e3d] rounded-lg px-3 py-1.5">
+            <span class="text-[10px] font-semibold text-[#8b949e] uppercase">Año</span>
+            <select id="cal-year" class="bg-transparent text-sm font-bold text-white outline-none cursor-pointer">
+              <option value="2024" class="bg-[#141923]">2024</option>
+              <option value="2025" class="bg-[#141923]">2025</option>
+              <option value="2026" class="bg-[#141923]" selected>2026</option>
+              <option value="2027" class="bg-[#141923]">2027</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2 bg-[#0b0e14] border border-[#262e3d] rounded-lg px-3 py-1.5">
+            <span class="text-[10px] font-semibold text-[#8b949e] uppercase">Mes</span>
+            <select id="cal-month" class="bg-transparent text-sm font-bold text-white outline-none cursor-pointer">
+              <option value="0" class="bg-[#141923]">Enero</option>
+              <option value="1" class="bg-[#141923]">Febrero</option>
+              <option value="2" class="bg-[#141923]">Marzo</option>
+              <option value="3" class="bg-[#141923]">Abril</option>
+              <option value="4" class="bg-[#141923]">Mayo</option>
+              <option value="5" class="bg-[#141923]">Junio</option>
+              <option value="6" class="bg-[#141923]">Julio</option>
+              <option value="7" class="bg-[#141923]">Agosto</option>
+              <option value="8" class="bg-[#141923]">Septiembre</option>
+              <option value="9" class="bg-[#141923]">Octubre</option>
+              <option value="10" class="bg-[#141923]">Noviembre</option>
+              <option value="11" class="bg-[#141923]" selected>Diciembre</option>
+            </select>
+          </div>
+        </div>
+        <div class="bg-[#0b0e14] border border-[#262e3d] rounded-lg px-4 py-2 text-left sm:text-right">
+          <p class="text-[10px] text-[#8b949e] uppercase font-semibold">P&amp;L Neto del Mes</p>
+          <p id="cal-net-pnl" class="text-xl font-extrabold text-[#2ea043]">$0.00</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <div class="xl:col-span-8 space-y-5">
+          <div class="glass-card p-3 sm:p-4 overflow-x-auto">
+            <div class="min-w-[640px]">
+              <div class="grid grid-cols-8 gap-1.5 mb-2 text-center text-[11px] font-bold uppercase text-[#8b949e]">
+                <div class="py-1">Dom</div><div class="py-1">Lun</div><div class="py-1">Mar</div><div class="py-1">Mié</div>
+                <div class="py-1">Jue</div><div class="py-1">Vie</div><div class="py-1">Sáb</div>
+                <div class="py-1 text-[#58a6ff] bg-[#0b0e14] rounded border border-[#262e3d]">Resumen sem.</div>
+              </div>
+              <div id="calendar-grid" class="space-y-1.5"></div>
+            </div>
+          </div>
+
+          <div class="glass-card p-4">
+            <h4 class="text-xs font-extrabold text-[#58a6ff] uppercase tracking-widest mb-3">RESUMEN DEL MES</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="bg-[#0b0e14] border border-[#262e3d] rounded-lg p-3">
+                <p class="text-[10px] text-[#8b949e] uppercase">Operaciones</p>
+                <p id="rm-ops" class="text-base font-extrabold text-white mt-0.5">0 op.</p>
+              </div>
+              <div class="bg-[#0b0e14] border border-[#262e3d] rounded-lg p-3">
+                <p class="text-[10px] text-[#8b949e] uppercase">Días Positivos</p>
+                <p id="rm-pos" class="text-base font-extrabold text-[#2ea043] mt-0.5">0</p>
+              </div>
+              <div class="bg-[#0b0e14] border border-[#262e3d] rounded-lg p-3">
+                <p class="text-[10px] text-[#8b949e] uppercase">Días Negativos</p>
+                <p id="rm-neg" class="text-base font-extrabold text-[#f85149] mt-0.5">0</p>
+              </div>
+              <div class="bg-[#0b0e14] border border-[#262e3d] rounded-lg p-3">
+                <p class="text-[10px] text-[#8b949e] uppercase">P&amp;L Neto</p>
+                <p id="rm-net" class="text-base font-extrabold text-white mt-0.5">$0.00</p>
+              </div>
+              <div class="bg-[#0b0e14] border border-[#e3b341]/40 rounded-lg p-3">
+                <label class="block text-[10px] text-[#e3b341] uppercase">Saldo Inicial ($)</label>
+                <input id="rm-initial-input" type="number" step="100" value="25000" class="w-full bg-transparent text-base font-extrabold text-white outline-none mt-0.5" />
+              </div>
+              <div class="bg-[#0b0e14] border border-[#262e3d] rounded-lg p-3">
+                <p class="text-[10px] text-[#8b949e] uppercase">Riesgo Diario %</p>
+                <p id="rm-risk" class="text-base font-extrabold text-white mt-0.5">0.0%</p>
+              </div>
+              <div class="bg-[#0b0e14] border border-[#262e3d] rounded-lg p-3">
+                <p class="text-[10px] text-[#8b949e] uppercase">Rentabilidad %</p>
+                <p id="rm-roi" class="text-base font-extrabold text-[#2ea043] mt-0.5">0.0%</p>
+              </div>
+              <div class="bg-[#0b0e14] border border-[#262e3d] rounded-lg p-3">
+                <p class="text-[10px] text-[#8b949e] uppercase">Saldo Final</p>
+                <p id="rm-final" class="text-base font-extrabold text-white mt-0.5">$25,000.00</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="xl:col-span-4 glass-card p-4 flex flex-col max-h-[700px]">
+          <div class="flex items-center justify-between mb-3 pb-2 border-b border-[#262e3d]">
+            <h4 class="text-xs font-extrabold text-[#e3b341] uppercase tracking-wider">Tabla Diaria del Mes</h4>
+            <span class="text-[10px] text-[#8b949e]">Sincronizada</span>
+          </div>
+          <div class="overflow-y-auto flex-1 pr-1">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="sticky top-0 bg-[#141923] z-10">
+                <tr class="border-b border-[#262e3d] text-[#58a6ff] text-[10px] uppercase">
+                  <th class="py-2 px-1.5">Fecha</th>
+                  <th class="py-2 px-1.5">Día</th>
+                  <th class="py-2 px-1.5 text-center">Ops</th>
+                  <th class="py-2 px-1.5 text-right">Resultado</th>
+                </tr>
+              </thead>
+              <tbody id="cal-daily-tbody" class="divide-y divide-[#262e3d]/50"></tbody>
+            </table>
+          </div>
+        </aside>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="glass-card p-4">
+          <h4 class="text-sm font-bold text-white mb-1">Curva de Equidad Acumulada</h4>
+          <p class="text-[11px] text-[#8b949e] mb-3">Evolución del balance con tus operaciones</p>
+          <div class="w-full h-56 relative"><canvas id="chart-equity" class="w-full h-full block"></canvas></div>
+        </div>
+        <div class="glass-card p-4">
+          <h4 class="text-sm font-bold text-white mb-1">Barras de P&amp;L Diario (Mes actual)</h4>
+          <p class="text-[11px] text-[#8b949e] mb-3">Ganancias (verde) y pérdidas (rojo) por día</p>
+          <div class="w-full h-56 relative"><canvas id="chart-bars" class="w-full h-full block"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: TRACK RECORD ==================== -->
+    <section id="tab-track" class="tab-content hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-extrabold text-white tracking-tight">Track Record Completo</h2>
+          <p class="text-sm text-[#8b949e] mt-0.5">Filtra por mes o resultado, edita/elimina operaciones y exporta a CSV.</p>
+        </div>
+        <button id="export-csv-btn" class="px-4 py-2 rounded-lg bg-[#e3b341] text-[#0b0e14] font-bold text-sm hover:bg-[#f2c94c] transition">Exportar CSV</button>
+      </div>
+
+      <div class="glass-card p-4 flex flex-wrap gap-3">
+        <select id="tr-filter-month" class="bg-[#0b0e14] border border-[#262e3d] rounded-lg px-3 py-1.5 text-xs text-white outline-none">
+          <option value="ALL">Todos los meses</option>
+        </select>
+        <select id="tr-filter-res" class="bg-[#0b0e14] border border-[#262e3d] rounded-lg px-3 py-1.5 text-xs text-white outline-none">
+          <option value="ALL">Todos los resultados</option>
+          <option value="WIN">Ganadas (&gt; $0)</option>
+          <option value="LOSS">Perdidas (&lt; $0)</option>
+          <option value="BE">Break Even ($0)</option>
+        </select>
+      </div>
+
+      <div class="glass-card p-4 overflow-x-auto">
+        <table class="w-full text-left text-xs whitespace-nowrap">
+          <thead>
+            <tr class="text-[#58a6ff] border-b border-[#262e3d] uppercase text-[10px]">
+              <th class="py-2.5 px-3">Fecha</th>
+              <th class="py-2.5 px-3">Activo</th>
+              <th class="py-2.5 px-3">Dirección</th>
+              <th class="py-2.5 px-3">Estrategia</th>
+              <th class="py-2.5 px-3">Notas</th>
+              <th class="py-2.5 px-3 text-right">P&amp;L (USD)</th>
+              <th class="py-2.5 px-3 text-center">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tr-tbody" class="divide-y divide-[#262e3d]/60"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: BOT DE TELEGRAM ==================== -->
+    <section id="tab-telegram" class="tab-content hidden space-y-5">
+      <div>
+        <h2 class="text-2xl font-extrabold text-white tracking-tight">Bot de Telegram &amp; Sincronización GitHub</h2>
+        <p class="text-sm text-[#8b949e] mt-0.5">Guarda tus credenciales localmente y sincroniza tu archivo <code>operaciones.json</code> desde GitHub Pages.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass-card p-6 space-y-4">
+          <h3 class="text-sm font-bold text-[#e3b341] uppercase tracking-wider">Credenciales de Telegram</h3>
+          <div>
+            <label class="block text-xs text-[#8b949e] mb-1">Bot Token</label>
+            <input id="tg-token" type="password" placeholder="9115050417:AAEw..." class="w-full bg-[#0b0e14] border border-[#262e3d] rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#e3b341]" />
+          </div>
+          <div>
+            <label class="block text-xs text-[#8b949e] mb-1">Chat ID</label>
+            <input id="tg-chat-id" type="text" placeholder="5143061995" class="w-full bg-[#0b0e14] border border-[#262e3d] rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#e3b341]" />
+          </div>
+          <div class="flex flex-wrap gap-2.5 pt-1">
+            <button id="save-tg-btn" class="px-4 py-2 rounded-lg bg-[#e3b341] text-[#0b0e14] font-bold text-xs hover:bg-[#f2c94c] transition">Guardar en localStorage</button>
+            <button id="test-tg-btn" class="px-4 py-2 rounded-lg bg-[#2ea043]/20 border border-[#2ea043] text-[#2ea043] font-bold text-xs hover:bg-[#2ea043]/30 transition">Probar conexión</button>
+          </div>
+        </div>
+
+        <div class="glass-card p-6 space-y-4">
+          <h3 class="text-sm font-bold text-[#58a6ff] uppercase tracking-wider">Sincronizar operaciones.json (GitHub)</h3>
+          <p class="text-xs text-[#8b949e]">Pega la URL pública de tu archivo <code>operaciones.json</code> en GitHub Pages para importar automáticamente las señales cerradas por tu bot.</p>
+          <div>
+            <label class="block text-xs text-[#8b949e] mb-1">URL de operaciones.json</label>
+            <input id="gh-json-url" type="url" placeholder="https://tu-usuario.github.io/bot-trading/operaciones.json" class="w-full bg-[#0b0e14] border border-[#262e3d] rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#58a6ff]" />
+          </div>
+          <button id="sync-gh-btn" class="px-4 py-2 rounded-lg bg-[#58a6ff]/20 border border-[#58a6ff] text-[#58a6ff] font-bold text-xs hover:bg-[#58a6ff]/30 transition">
+            Importar / Sincronizar desde GitHub
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'mi_mesa_riesgo_fondeo_25k_v2';
+    const MONTH_NAMES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+    const DAY_NAMES = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+
+    const DEFAULT_TRADES = [
+      { id: 101, date: '2026-12-14', asset: 'XAU/USD', dir: 'Compra', strategy: 'SMC M15 → M1', pnl: 0.00, notes: 'Cerrada en Break Even (+2 pips)' },
+      { id: 102, date: '2026-12-15', asset: 'XAU/USD', dir: 'Compra', strategy: 'SMC M15 → M1', pnl: 375.00, notes: 'Parcial 1:3 tomado en zona de descuento' },
+      { id: 103, date: '2026-12-16', asset: 'US30', dir: 'Venta', strategy: 'Liquidez NY', pnl: -125.00, notes: 'SL respetado' },
+      { id: 104, date: '2026-12-17', asset: 'XAU/USD', dir: 'Venta', strategy: 'SMC M15 → M1', pnl: -125.00, notes: 'Barrido adicional antes de caer' },
+      { id: 105, date: '2026-12-18', asset: 'US100', dir: 'Compra', strategy: 'Ruptura y Retesteo', pnl: 280.00, notes: 'Expansión limpia 9:35 AM' },
+      { id: 106, date: '2026-12-21', asset: 'US500', dir: 'Compra', strategy: 'Extremos H1', pnl: -110.00, notes: 'Rechazo en resistencia' },
+      { id: 107, date: '2026-12-22', asset: 'XAU/USD', dir: 'Compra', strategy: 'SMC M15 → M1', pnl: 410.00, notes: 'Excelente confluencia 5/5' }
+    ];
+
+    let state = loadState();
+    let calcDir = 'Compra';
+    let calYear = 2026;
+    let calMonth = 11;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        config: { initialBalance: 25000, dailyLimit: 500, maxDrawdown: 1500, maxDailyLosses: 2 },
+        telegram: { token: '', chatId: '', ghUrl: '' },
+        trades: DEFAULT_TRADES
+      };
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function dateKey(y, m, d) { return `${y}-${pad2(m + 1)}-${pad2(d)}`; }
+    function fmtUSD(v, sign = false) {
+      const a = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (v < 0) return `-$${a}`;
+      if (v > 0 && sign) return `+$${a}`;
+      return `$${a}`;
+    }
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-[#12281e] border-[#2ea043] text-[#2ea043]',
+        error: 'bg-[#2c1517] border-[#f85149] text-[#f85149]',
+        warning: 'bg-[#2b2412] border-[#e3b341] text-[#e3b341]',
+        info: 'bg-[#141923] border-[#58a6ff] text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-lg border text-xs font-semibold shadow-lg transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3200);
+    }
+
+    const sidebar = document.getElementById('sidebar');
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => sidebar.classList.remove('-translate-x-full'));
+    document.getElementById('mobile-close-btn').addEventListener('click', () => sidebar.classList.add('-translate-x-full'));
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('.nav-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.tab === tab);
+        });
+        document.querySelectorAll('.tab-content').forEach(s => s.classList.add('hidden'));
+        document.getElementById(`tab-${tab}`).classList.remove('hidden');
+        sidebar.classList.add('-translate-x-full');
+        if (tab === 'journal') setTimeout(drawCharts, 30);
+      });
+    });
+
+    function tickClock() {
+      const str = new Intl.DateTimeFormat('es-CO', { timeZone: 'America/Bogota', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date());
+      document.getElementById('live-clock').textContent = str;
+      const h = parseInt(str.split(':')[0], 10);
+      const badge = document.getElementById('ny-badge');
+      badge.textContent = (h >= 9 && h < 11) ? 'SESIÓN NY' : 'FUERA';
+      badge.className = (h >= 9 && h < 11)
+        ? 'px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#2ea043]/15 text-[#2ea043]'
+        : 'px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#8b949e]/15 text-[#8b949e]';
+    }
+    setInterval(tickClock, 1000);
+    tickClock();
+
+    document.getElementById('toggle-cfg-btn').addEventListener('click', () => {
+      const box = document.getElementById('cfg-box');
+      box.classList.toggle('hidden');
+      document.getElementById('cfg-initial').value = state.config.initialBalance;
+      document.getElementById('cfg-daily-limit').value = state.config.dailyLimit;
+      document.getElementById('cfg-max-dd').value = state.config.maxDrawdown;
+      document.getElementById('cfg-max-losses').value = state.config.maxDailyLosses;
+    });
+    document.getElementById('save-cfg-btn').addEventListener('click', () => {
+      state.config.initialBalance = parseFloat(document.getElementById('cfg-initial').value) || 25000;
+      state.config.dailyLimit = parseFloat(document.getElementById('cfg-daily-limit').value) || 500;
+      state.config.maxDrawdown = parseFloat(document.getElementById('cfg-max-dd').value) || 1500;
+      state.config.maxDailyLosses = parseInt(document.getElementById('cfg-max-losses').value, 10) || 2;
+      document.getElementById('rm-initial-input').value = state.config.initialBalance;
+      saveState();
+      document.getElementById('cfg-box').classList.add('hidden');
+      renderAll();
+      showToast('Reglas actualizadas.', 'success');
+    });
+
+    const SPECS = {
+      XAUUSD: { name: 'XAU/USD', pip: 0.10, pipVal: 10, dec: 2, entry: 2650.00 },
+      US100:  { name: 'US100',   pip: 1.0, pipVal: 20, dec: 2, entry: 21500.00 },
+      US30:   { name: 'US30',    pip: 1.0, pipVal: 10, dec: 2, entry: 43000.00 },
+      US500:  { name: 'US500',   pip: 1.0, pipVal: 10, dec: 2, entry: 6000.00 }
+    };
+
+    document.getElementById('calc-asset').addEventListener('change', (e) => {
+      document.getElementById('calc-entry').value = SPECS[e.target.value].entry;
+      updateCalc();
+    });
+    document.getElementById('calc-risk-mode').addEventListener('change', (e) => {
+      const lbl = document.getElementById('calc-risk-label');
+      const inp = document.getElementById('calc-risk-val');
+      if (e.target.value === 'usd') { lbl.textContent = 'Riesgo ($)'; inp.value = 125; inp.step = 10; }
+      else { lbl.textContent = 'Riesgo (%)'; inp.value = 0.5; inp.step = 0.1; }
+      updateCalc();
+    });
+    document.getElementById('dir-buy').addEventListener('click', () => {
+      calcDir = 'Compra';
+      document.getElementById('dir-buy').className = 'py-2.5 rounded-lg font-bold text-sm border border-[#2ea043] bg-[#2ea043]/20 text-[#2ea043]';
+      document.getElementById('dir-sell').className = 'py-2.5 rounded-lg font-bold text-sm border border-[#262e3d] bg-[#0b0e14] text-[#8b949e]';
+      updateCalc();
+    });
+    document.getElementById('dir-sell').addEventListener('click', () => {
+      calcDir = 'Venta';
+      document.getElementById('dir-sell').className = 'py-2.5 rounded-lg font-bold text-sm border border-[#f85149] bg-[#f85149]/20 text-[#f85149]';
+      document.getElementById('dir-buy').className = 'py-2.5 rounded-lg font-bold text-sm border border-[#262e3d] bg-[#0b0e14] text-[#8b949e]';
+      updateCalc();
+    });
+    ['calc-risk-val','calc-sl-pips','calc-entry'].forEach(id => document.getElementById(id).addEventListener('input', updateCalc));
+
+    function updateCalc() {
+      const s = SPECS[document.getElementById('calc-asset').value];
+      const mode = document.getElementById('calc-risk-mode').value;
+      const val = parseFloat(document.getElementById('calc-risk-val').value) || 0;
+      const slPips = parseFloat(document.getElementById('calc-sl-pips').value) || 30;
+      const entry = parseFloat(document.getElementById('calc-entry').value) || s.entry;
+      const riskUsd = mode === 'usd' ? val : (state.config.initialBalance * (val / 100));
+      const lot = Math.max(0.01, Math.floor((riskUsd / (slPips * s.pipVal)) * 100) / 100);
+      const dist = slPips * s.pip;
+      const sl = calcDir === 'Compra' ? entry - dist : entry + dist;
+      const tp1 = calcDir === 'Compra' ? entry + dist * 3 : entry - dist * 3;
+      const tp2 = calcDir === 'Compra' ? entry + dist * 5 : entry - dist * 5;
+      document.getElementById('c-lot').textContent = lot.toFixed(2);
+      document.getElementById('c-risk-usd').textContent = fmtUSD(riskUsd);
+      document.getElementById('c-sl').textContent = sl.toFixed(s.dec);
+      document.getElementById('c-tp1').textContent = tp1.toFixed(s.dec);
+      document.getElementById('c-tp2').textContent = tp2.toFixed(s.dec);
+    }
+
+    document.querySelectorAll('.smc-cb').forEach(cb => cb.addEventListener('change', () => {
+      const n = document.querySelectorAll('.smc-cb:checked').length;
+      const b = document.getElementById('c-check-badge');
+      b.textContent = n >= 4 ? `VÁLIDA (${n}/5)` : `RIESGOSA (${n}/5)`;
+      b.className = n >= 4
+        ? 'px-2.5 py-1 rounded-full text-xs font-extrabold bg-[#2ea043]/15 text-[#2ea043]'
+        : 'px-2.5 py-1 rounded-full text-xs font-extrabold bg-[#f85149]/15 text-[#f85149]';
+    }));
+
+    function buildSignalText() {
+      const asset = SPECS[document.getElementById('calc-asset').value].name;
+      return `${calcDir === 'Compra' ? '🟢' : '🔴'} *${calcDir.toUpperCase()} — ${asset}*\n• Entrada: \`${document.getElementById('calc-entry').value}\`\n• Lote: \`${document.getElementById('c-lot').textContent}\` (${document.getElementById('c-risk-usd').textContent})\n• SL: \`${document.getElementById('c-sl').textContent}\`\n• Parcial 1:3: \`${document.getElementById('c-tp1').textContent}\`\n• TP 1:5: \`${document.getElementById('c-tp2').textContent}\``;
+    }
+
+    document.getElementById('copy-tg-btn').addEventListener('click', () => {
+      const ta = document.createElement('textarea');
+      ta.value = buildSignalText();
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast('Señal copiada.', 'success'); } catch (e) {}
+      document.body.removeChild(ta);
+    });
+
+    async function sendTG(msg) {
+      const { token, chatId } = state.telegram;
+      if (!token || !chatId) { showToast('Configura Token y Chat ID en Bot de Telegram.', 'warning'); return; }
+      try {
+        const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: chatId, text: msg, parse_mode: 'Markdown' })
+        });
+        showToast(r.ok ? 'Mensaje enviado a Telegram.' : 'Error: verifica Token y Chat ID.', r.ok ? 'success' : 'error');
+      } catch (e) { showToast('Error de red al enviar a Telegram.', 'error'); }
+    }
+    document.getElementById('send-tg-btn').addEventListener('click', () => sendTG(buildSignalText()));
+
+    document.getElementById('f-date').value = '2026-12-28';
+    document.getElementById('trade-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const t = {
+        id: Date.now(),
+        date: document.getElementById('f-date').value,
+        asset: document.getElementById('f-asset').value,
+        dir: document.getElementById('f-dir').value,
+        strategy: document.getElementById('f-strategy').value.trim() || 'SMC',
+        pnl: parseFloat(document.getElementById('f-pnl').value) || 0,
+        notes: document.getElementById('f-notes').value.trim()
+      };
+      state.trades.push(t);
+      saveState();
+      const [y, m] = t.date.split('-').map(Number);
+      calYear = y; calMonth = m - 1;
+      document.getElementById('cal-year').value = calYear;
+      document.getElementById('cal-month').value = calMonth;
+      document.getElementById('f-pnl').value = '';
+      document.getElementById('f-notes').value = '';
+      renderAll();
+      showToast('Operación registrada y sincronizada con el calendario.', 'success');
+    });
+
+    function deleteTrade(id) {
+      state.trades = state.trades.filter(t => t.id !== id);
+      saveState();
+      renderAll();
+      showToast('Operación eliminada.', 'info');
+    }
+
+    document.getElementById('cal-year').addEventListener('change', (e) => { calYear = parseInt(e.target.value, 10); renderCalendarSection(); drawCharts(); });
+    document.getElementById('cal-month').addEventListener('change', (e) => { calMonth = parseInt(e.target.value, 10); renderCalendarSection(); drawCharts(); });
+    document.getElementById('rm-initial-input').addEventListener('input', (e) => {
+      state.config.initialBalance = parseFloat(e.target.value) || 0;
+      saveState();
+      renderAll();
+    });
+
+    function renderCalendarSection() {
+      document.getElementById('cal-title').textContent = `${MONTH_NAMES[calMonth]} ${calYear}`;
+      document.getElementById('rm-initial-input').value = state.config.initialBalance;
+
+      const byDate = {};
+      state.trades.forEach(t => {
+        if (!byDate[t.date]) byDate[t.date] = { ops: 0, pnl: 0 };
+        byDate[t.date].ops += 1;
+        byDate[t.date].pnl += Number(t.pnl || 0);
+      });
+
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const daysPrev = new Date(calYear, calMonth, 0).getDate();
+
+      const grid = document.getElementById('calendar-grid');
+      grid.innerHTML = '';
+
+      let dCount = 1, nextD = 1;
+      let monthOps = 0, posDays = 0, negDays = 0, monthPnl = 0, lossSum = 0;
+
+      for (let w = 0; w < 6; w++) {
+        const row = document.createElement('div');
+        row.className = 'grid grid-cols-8 gap-1.5';
+        let wkOps = 0, wkPnl = 0;
+
+        for (let dow = 0; dow < 7; dow++) {
+          const idx = w * 7 + dow;
+          const cell = document.createElement('div');
+          if (idx < firstDay) {
+            cell.className = 'min-h-[76px] rounded-lg border border-[#262e3d]/50 p-1.5 cal-day-other';
+            cell.innerHTML = `<span class="text-[10px] text-[#8b949e]">${daysPrev - (firstDay - 1 - idx)}</span>`;
+          } else if (dCount > daysInMonth) {
+            cell.className = 'min-h-[76px] rounded-lg border border-[#262e3d]/50 p-1.5 cal-day-other';
+            cell.innerHTML = `<span class="text-[10px] text-[#8b949e]">${nextD++}</span>`;
+          } else {
+            const k = dateKey(calYear, calMonth, dCount);
+            const rec = byDate[k] || { ops: 0, pnl: 0 };
+            wkOps += rec.ops; wkPnl += rec.pnl;
+            monthOps += rec.ops; monthPnl += rec.pnl;
+            if (rec.ops > 0) {
+              if (rec.pnl > 0) posDays++;
+              else if (rec.pnl < 0) { negDays++; lossSum += Math.abs(rec.pnl); }
+            }
+            const cls = rec.pnl > 0 ? 'cal-day-pos' : rec.pnl < 0 ? 'cal-day-neg' : 'bg-[#0b0e14] border-[#262e3d]';
+            const col = rec.pnl > 0 ? 'text-[#2ea043]' : rec.pnl < 0 ? 'text-[#f85149]' : 'text-[#8b949e]';
+            cell.className = `min-h-[76px] rounded-lg border p-1.5 flex flex-col justify-between ${cls}`;
+            cell.innerHTML = `
+              <span class="text-[10px] font-bold text-[#8b949e]">${dCount}</span>
+              <p class="text-xs font-extrabold text-center ${col}">${rec.ops === 0 ? '$0' : fmtUSD(rec.pnl)}</p>
+              <span class="text-[9px] text-center text-[#8b949e]">${rec.ops > 0 ? `${rec.ops} op.` : 'Sin operaciones'}</span>
+            `;
+            dCount++;
+          }
+          row.appendChild(cell);
+        }
+
+        const wCell = document.createElement('div');
+        const wCol = wkPnl > 0 ? 'text-[#2ea043]' : wkPnl < 0 ? 'text-[#f85149]' : 'text-[#8b949e]';
+        wCell.className = 'min-h-[76px] rounded-lg border border-[#262e3d] bg-[#0b0e14] p-1.5 flex flex-col justify-between text-center';
+        wCell.innerHTML = `
+          <span class="text-[9px] font-bold text-[#58a6ff]">Semana ${w + 1}</span>
+          <p class="text-xs font-extrabold ${wCol}">${wkOps === 0 ? '$0' : fmtUSD(wkPnl)}</p>
+          <span class="text-[9px] text-[#8b949e]">${wkOps} op.</span>
+        `;
+        row.appendChild(wCell);
+        grid.appendChild(row);
+      }
+
+      const initBal = Number(state.config.initialBalance) || 0;
+      const finalBal = initBal + monthPnl;
+      const roi = initBal > 0 ? (monthPnl / initBal) * 100 : 0;
+      const avgLoss = negDays > 0 ? lossSum / negDays : 0;
+      const riskPct = initBal > 0 ? (avgLoss / initBal) * 100 : 0;
+
+      const cNet = document.getElementById('cal-net-pnl');
+      cNet.textContent = fmtUSD(monthPnl);
+      cNet.className = `text-xl font-extrabold ${monthPnl > 0 ? 'text-[#2ea043]' : monthPnl < 0 ? 'text-[#f85149]' : 'text-white'}`;
+
+      document.getElementById('rm-ops').textContent = `${monthOps} op.`;
+      document.getElementById('rm-pos').textContent = posDays;
+      document.getElementById('rm-neg').textContent = negDays;
+      const rmNet = document.getElementById('rm-net');
+      rmNet.textContent = fmtUSD(monthPnl);
+      rmNet.className = `text-base font-extrabold mt-0.5 ${monthPnl > 0 ? 'text-[#2ea043]' : monthPnl < 0 ? 'text-[#f85149]' : 'text-white'}`;
+      document.getElementById('rm-risk').textContent = `${riskPct.toFixed(1)}%`;
+      const rmRoi = document.getElementById('rm-roi');
+      rmRoi.textContent = `${roi.toFixed(1)}%`;
+      rmRoi.className = `text-base font-extrabold mt-0.5 ${roi > 0 ? 'text-[#2ea043]' : roi < 0 ? 'text-[#f85149]' : 'text-white'}`;
+      document.getElementById('rm-final').textContent = fmtUSD(finalBal);
+
+      const tbody = document.getElementById('cal-daily-tbody');
+      tbody.innerHTML = '';
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dt = new Date(calYear, calMonth, d);
+        const k = dateKey(calYear, calMonth, d);
+        const rec = byDate[k];
+        const ops = rec ? rec.ops : 0;
+        const pnl = rec ? rec.pnl : 0;
+        const pCol = pnl > 0 ? 'text-[#2ea043] font-bold' : pnl < 0 ? 'text-[#f85149] font-bold' : 'text-[#8b949e]';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-1.5 px-1.5 text-[#e6edf3]">${pad2(d)}/${pad2(calMonth+1)}/${calYear}</td>
+          <td class="py-1.5 px-1.5 text-[#8b949e]">${DAY_NAMES[dt.getDay()]}</td>
+          <td class="py-1 px-1"><div class="amber-cell rounded px-1.5 py-0.5 text-center text-[11px] text-white">${ops || ''}</div></td>
+          <td class="py-1 px-1"><div class="amber-cell rounded px-1.5 py-0.5 text-right text-[11px] ${pCol}">${ops > 0 ? fmtUSD(pnl) : ''}</div></td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    // Gráfico Donut Premium para Win Rate Global
+    function drawWinRateDonut(wins, losses, bes) {
+      const canvas = document.getElementById('wr-donut-canvas');
+      const totalEl = document.getElementById('wr-donut-total');
+      if (!canvas) return;
+      const total = wins + losses + bes;
+      if (totalEl) totalEl.textContent = total;
+
+      const dpr = window.devicePixelRatio || 1;
+      const size = 84;
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, size, size);
+
+      const cx = size / 2;
+      const cy = size / 2;
+      const r = 33;
+      const lineW = 10;
+
+      // Anillo base sutil
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.strokeStyle = '#1f2633';
+      ctx.lineWidth = lineW;
+      ctx.stroke();
+
+      if (total === 0) return;
+
+      const segments = [
+        { val: wins,   color: '#2ea043', glow: 'rgba(46, 160, 67, 0.40)' },
+        { val: losses, color: '#f85149', glow: 'rgba(248, 81, 73, 0.40)' },
+        { val: bes,    color: '#e3b341', glow: 'rgba(227, 179, 65, 0.40)' }
+      ].filter(s => s.val > 0);
+
+      const gap = segments.length > 1 ? 0.08 : 0;
+      let startAngle = -Math.PI / 2;
+
+      segments.forEach(seg => {
+        const slice = (seg.val / total) * (Math.PI * 2);
+        const endAngle = startAngle + Math.max(0.02, slice - gap);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, startAngle, endAngle);
+        ctx.strokeStyle = seg.color;
+        ctx.lineWidth = lineW;
+        ctx.lineCap = 'round';
+        ctx.shadowColor = seg.glow;
+        ctx.shadowBlur = 8;
+        ctx.stroke();
+        ctx.restore();
+
+        startAngle += slice;
+      });
+    }
+
+    function drawCharts() {
+      const cEq = document.getElementById('chart-equity');
+      if (cEq) {
+        const r = cEq.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.max(260, r.width), h = Math.max(180, r.height);
+        cEq.width = w * dpr; cEq.height = h * dpr;
+        const ctx = cEq.getContext('2d'); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, w, h);
+
+        const sorted = [...state.trades].sort((a, b) => a.date.localeCompare(b.date));
+        let bal = state.config.initialBalance;
+        const pts = [{ l: 'Ini', v: bal }];
+        sorted.forEach(t => { bal += Number(t.pnl || 0); pts.push({ l: t.date.slice(5), v: bal }); });
+
+        const pL = 56, pR = 16, pT = 16, pB = 26, pw = w - pL - pR, ph = h - pT - pB;
+        const vals = pts.map(p => p.v);
+        let min = Math.min(...vals), max = Math.max(...vals);
+        if (min === max) { min -= 100; max += 100; }
+        const pad = (max - min) * 0.12; min -= pad; max += pad;
+        const rng = max - min;
+
+        ctx.strokeStyle = '#262e3d'; ctx.fillStyle = '#8b949e'; ctx.font = '10px Inter'; ctx.textAlign = 'right';
+        for (let i = 0; i <= 4; i++) {
+          const y = pT + (ph / 4) * i;
+          ctx.beginPath(); ctx.moveTo(pL, y); ctx.lineTo(pL + pw, y); ctx.stroke();
+          ctx.fillText(`$${(max - (rng / 4) * i).toFixed(0)}`, pL - 6, y + 3);
+        }
+        const gx = i => pL + (pts.length === 1 ? pw / 2 : (i / (pts.length - 1)) * pw);
+        const gy = v => pT + ph - ((v - min) / rng) * ph;
+
+        ctx.strokeStyle = '#58a6ff'; ctx.lineWidth = 2.2; ctx.beginPath();
+        pts.forEach((p, i) => i === 0 ? ctx.moveTo(gx(i), gy(p.v)) : ctx.lineTo(gx(i), gy(p.v)));
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        pts.forEach((p, i) => {
+          ctx.fillStyle = p.v >= state.config.initialBalance ? '#2ea043' : '#f85149';
+          ctx.beginPath(); ctx.arc(gx(i), gy(p.v), 3.5, 0, Math.PI * 2); ctx.fill();
+          if (pts.length <= 12 || i % 2 === 0) {
+            ctx.fillStyle = '#8b949e'; ctx.fillText(p.l, gx(i), h - 8);
+          }
+        });
+      }
+
+      const cB = document.getElementById('chart-bars');
+      if (cB) {
+        const r = cB.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.max(260, r.width), h = Math.max(180, r.height);
+        cB.width = w * dpr; cB.height = h * dpr;
+        const ctx = cB.getContext('2d'); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, w, h);
+
+        const byDate = {};
+        const prefix = `${calYear}-${pad2(calMonth + 1)}-`;
+        state.trades.filter(t => t.date.startsWith(prefix)).forEach(t => {
+          byDate[t.date] = (byDate[t.date] || 0) + Number(t.pnl || 0);
+        });
+        const data = Object.entries(byDate).sort((a, b) => a[0].localeCompare(b[0])).map(([k, v]) => ({ l: k.slice(8), v }));
+        if (!data.length) {
+          ctx.fillStyle = '#8b949e'; ctx.font = '12px Inter'; ctx.textAlign = 'center';
+          ctx.fillText('Sin operaciones en este mes', w / 2, h / 2); return;
+        }
+        const pL = 52, pR = 16, pT = 16, pB = 26, pw = w - pL - pR, ph = h - pT - pB;
+        const maxAbs = Math.max(20, ...data.map(d => Math.abs(d.v))) * 1.15;
+        const zy = pT + ph / 2;
+
+        ctx.strokeStyle = '#262e3d'; ctx.fillStyle = '#8b949e'; ctx.font = '10px Inter'; ctx.textAlign = 'right';
+        [maxAbs, 0, -maxAbs].forEach(val => {
+          const y = zy - (val / maxAbs) * (ph / 2);
+          ctx.beginPath(); ctx.moveTo(pL, y); ctx.lineTo(pL + pw, y); ctx.stroke();
+          ctx.fillText(`${val < 0 ? '-' : ''}$${Math.abs(val).toFixed(0)}`, pL - 6, y + 3);
+        });
+        ctx.strokeStyle = '#e3b341'; ctx.beginPath(); ctx.moveTo(pL, zy); ctx.lineTo(pL + pw, zy); ctx.stroke();
+
+        const step = pw / data.length, bw = Math.min(34, step * 0.62);
+        ctx.textAlign = 'center';
+        data.forEach((d, i) => {
+          const x = pL + step * i + (step - bw) / 2;
+          const bh = (Math.abs(d.v) / maxAbs) * (ph / 2);
+          ctx.fillStyle = d.v > 0 ? '#2ea043' : d.v < 0 ? '#f85149' : '#8b949e';
+          ctx.fillRect(x, d.v >= 0 ? zy - bh : zy, bw, Math.max(2, bh));
+          ctx.fillStyle = '#8b949e'; ctx.fillText(d.l, x + bw / 2, h - 8);
+        });
+      }
+    }
+    window.addEventListener('resize', drawCharts);
+
+    function renderTrackRecord() {
+      const mSel = document.getElementById('tr-filter-month');
+      const curM = mSel.value;
+      const months = [...new Set(state.trades.map(t => t.date.slice(0, 7)))].sort().reverse();
+      mSel.innerHTML = `<option value="ALL">Todos los meses</option>` + months.map(m => `<option value="${m}">${m}</option>`).join('');
+      mSel.value = months.includes(curM) ? curM : 'ALL';
+
+      const rFilter = document.getElementById('tr-filter-res').value;
+      const rows = state.trades.filter(t => {
+        const okM = mSel.value === 'ALL' || t.date.startsWith(mSel.value);
+        const okR = rFilter === 'ALL' || (rFilter === 'WIN' && t.pnl > 0) || (rFilter === 'LOSS' && t.pnl < 0) || (rFilter === 'BE' && t.pnl === 0);
+        return okM && okR;
+      }).sort((a, b) => b.date.localeCompare(a.date));
+
+      const tbody = document.getElementById('tr-tbody');
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-[#8b949e]">No hay operaciones con estos filtros.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map(t => `
+        <tr class="hover:bg-[#1c2433]/50">
+          <td class="py-2.5 px-3 text-[#8b949e]">${t.date}</td>
+          <td class="py-2.5 px-3 font-bold text-white">${t.asset}</td>
+          <td class="py-2.5 px-3 font-semibold ${t.dir === 'Compra' ? 'text-[#2ea043]' : 'text-[#f85149]'}">${t.dir}</td>
+          <td class="py-2.5 px-3 text-[#e6edf3]">${t.strategy}</td>
+          <td class="py-2.5 px-3 text-[#8b949e] max-w-[200px] truncate">${t.notes || '-'}</td>
+          <td class="py-2.5 px-3 text-right font-bold ${t.pnl > 0 ? 'text-[#2ea043]' : t.pnl < 0 ? 'text-[#f85149]' : 'text-[#e3b341]'}">${fmtUSD(t.pnl, true)}</td>
+          <td class="py-2.5 px-3 text-center"><button onclick="deleteTrade(${t.id})" class="text-[#8b949e] hover:text-[#f85149]">✕</button></td>
+        </tr>
+      `).join('');
+    }
+    document.getElementById('tr-filter-month').addEventListener('change', renderTrackRecord);
+    document.getElementById('tr-filter-res').addEventListener('change', renderTrackRecord);
+
+    document.getElementById('export-csv-btn').addEventListener('click', () => {
+      const headers = ['Fecha','Activo','Direccion','Estrategia','PnL_USD','Notas'];
+      const lines = state.trades.map(t => [t.date, t.asset, t.dir, `"${t.strategy}"`, t.pnl, `"${(t.notes || '').replace(/"/g, '""')}"`].join(','));
+      const blob = new Blob([[headers.join(','), ...lines].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'track_record_fondeo_25k.csv'; a.click();
+      URL.revokeObjectURL(url);
+      showToast('Track Record exportado a CSV.', 'success');
+    });
+
+    document.getElementById('tg-token').value = state.telegram.token || '';
+    document.getElementById('tg-chat-id').value = state.telegram.chatId || '';
+    document.getElementById('gh-json-url').value = state.telegram.ghUrl || '';
+
+    document.getElementById('save-tg-btn').addEventListener('click', () => {
+      state.telegram.token = document.getElementById('tg-token').value.trim();
+      state.telegram.chatId = document.getElementById('tg-chat-id').value.trim();
+      saveState();
+      showToast('Credenciales guardadas en localStorage.', 'success');
+    });
+    document.getElementById('test-tg-btn').addEventListener('click', () => sendTG('✅ *Prueba exitosa* desde Mi Mesa de Riesgo ($25k).'));
+
+    document.getElementById('sync-gh-btn').addEventListener('click', async () => {
+      const url = document.getElementById('gh-json-url').value.trim();
+      if (!url) { showToast('Ingresa la URL de operaciones.json.', 'warning'); return; }
+      state.telegram.ghUrl = url; saveState();
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP error');
+        const data = await res.json();
+        if (Array.isArray(data) && data.length) {
+          state.trades = data; saveState(); renderAll();
+          showToast(`Se sincronizaron ${data.length} operaciones desde GitHub.`, 'success');
+        } else {
+          showToast('El archivo JSON no contiene un arreglo de operaciones.', 'warning');
+        }
+      } catch (e) {
+        showToast('No se pudo leer operaciones.json (verifica URL/CORS).', 'error');
+      }
+    });
+
+    function renderAll() {
+      const cfg = state.config;
+      const totalPnl = state.trades.reduce((s, t) => s + Number(t.pnl || 0), 0);
+      const balance = cfg.initialBalance + totalPnl;
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const todayTrades = state.trades.filter(t => t.date === todayStr);
+      const todayPnl = todayTrades.reduce((s, t) => s + Number(t.pnl || 0), 0);
+      const todayLosses = todayTrades.filter(t => t.pnl < 0).length;
+
+      let wins = 0, losses = 0, bes = 0, grossWin = 0, grossLoss = 0, peak = cfg.initialBalance, run = cfg.initialBalance;
+      const byAsset = {};
+      state.trades.forEach(t => {
+        const p = Number(t.pnl || 0);
+        if (!byAsset[t.asset]) byAsset[t.asset] = 0;
+        byAsset[t.asset] += p;
+        if (p > 0) { wins++; grossWin += p; }
+        else if (p < 0) { losses++; grossLoss += Math.abs(p); }
+        else bes++;
+        run += p;
+        if (run > peak) peak = run;
+      });
+      const currentDd = Math.max(0, peak - balance);
+      const decided = wins + losses;
+      const wr = decided > 0 ? (wins / decided) * 100 : 0;
+      const pf = grossLoss > 0 ? grossWin / grossLoss : (grossWin > 0 ? 9.99 : 0);
+
+      document.getElementById('p-balance').textContent = fmtUSD(balance);
+      document.getElementById('p-balance-sub').textContent = `Inicial: ${fmtUSD(cfg.initialBalance)}`;
+      const pNet = document.getElementById('p-net');
+      pNet.textContent = fmtUSD(totalPnl, true);
+      pNet.className = `text-2xl font-extrabold mt-2 ${totalPnl >= 0 ? 'text-[#2ea043]' : 'text-[#f85149]'}`;
+      document.getElementById('p-net-sub').textContent = `${state.trades.length} operaciones totales`;
+      const pToday = document.getElementById('p-today-pnl');
+      pToday.textContent = fmtUSD(todayPnl, true);
+      pToday.className = `text-2xl font-extrabold mt-2 ${todayPnl > 0 ? 'text-[#2ea043]' : todayPnl < 0 ? 'text-[#f85149]' : 'text-white'}`;
+      document.getElementById('p-today-ops').textContent = `${todayTrades.length} ops hoy`;
+      document.getElementById('p-wr').textContent = `${wr.toFixed(0)}%`;
+      const beHTML = bes > 0 ? ` · <span class="text-[#e3b341]">${bes} BE</span>` : '';
+      const wlHTML = `<span class="text-[#2ea043]">${wins} ${wins === 1 ? 'ganada' : 'ganadas'}</span> · <span class="text-[#f85149]">${losses} ${losses === 1 ? 'perdida' : 'perdidas'}</span>${beHTML}`;
+      document.getElementById('p-wl').innerHTML = wlHTML;
+      drawWinRateDonut(wins, losses, bes);
+
+      const dRem = Math.max(0, cfg.dailyLimit - (todayPnl < 0 ? Math.abs(todayPnl) : 0));
+      const dPct = Math.max(0, Math.min(100, (dRem / cfg.dailyLimit) * 100));
+      document.getElementById('ox-daily-label').textContent = `${fmtUSD(dRem)} disponibles / ${fmtUSD(cfg.dailyLimit)}`;
+      document.getElementById('ox-daily-bar').style.width = `${dPct}%`;
+      document.getElementById('ox-daily-bar').style.backgroundColor = dPct > 50 ? '#2ea043' : dPct > 20 ? '#e3b341' : '#f85149';
+
+      const mRem = Math.max(0, cfg.maxDrawdown - currentDd);
+      const mPct = Math.max(0, Math.min(100, (mRem / cfg.maxDrawdown) * 100));
+      document.getElementById('ox-max-label').textContent = `${fmtUSD(mRem)} disponibles / ${fmtUSD(cfg.maxDrawdown)}`;
+      document.getElementById('ox-max-bar').style.width = `${mPct}%`;
+
+      const bCard = document.getElementById('bastion-card');
+      const bBadge = document.getElementById('bastion-badge');
+      const bDesc = document.getElementById('bastion-desc');
+      if (todayLosses >= cfg.maxDailyLosses) {
+        bCard.className = 'glass-card p-6 border-l-4 border-l-[#f85149]';
+        bBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-[#f85149]/15 text-[#f85149]';
+        bBadge.textContent = 'BLOQUEADO';
+        bDesc.textContent = `Límite alcanzado: ${todayLosses} / ${cfg.maxDailyLosses} pérdidas hoy. Cierra la terminal por hoy.`;
+      } else {
+        bCard.className = 'glass-card p-6 border-l-4 border-l-[#2ea043]';
+        bBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-[#2ea043]/15 text-[#2ea043]';
+        bBadge.textContent = 'OPERATIVO';
+        bDesc.textContent = `Pérdidas de hoy: ${todayLosses} / ${cfg.maxDailyLosses} permitidas. Disciplina bajo control.`;
+      }
+
+      const entries = Object.entries(byAsset).sort((a, b) => a[1] - b[1]);
+      const worst = entries[0] || ['--', 0];
+      const best = entries[entries.length - 1] || ['--', 0];
+      document.getElementById('d-leak-asset').textContent = worst[1] < 0 ? worst[0] : 'Sin fugas';
+      document.getElementById('d-leak-amt').textContent = worst[1] < 0 ? fmtUSD(worst[1]) : '$0.00';
+      document.getElementById('d-best').textContent = `Mejor: ${best[0]} (${fmtUSD(best[1], true)})`;
+      document.getElementById('d-worst').textContent = `Peor: ${worst[0]} (${fmtUSD(worst[1], true)})`;
+      document.getElementById('d-avg').textContent = fmtUSD(state.trades.length ? totalPnl / state.trades.length : 0, true);
+      document.getElementById('d-total-ops').textContent = state.trades.length;
+      document.getElementById('d-wr-pf').textContent = `${wr.toFixed(0)}% WR | PF ${pf.toFixed(2)}`;
+      document.getElementById('d-wl-counts').innerHTML = wlHTML;
+      document.getElementById('d-dd').textContent = `DD actual: ${fmtUSD(currentDd)}`;
+
+      renderCalendarSection();
+      renderTrackRecord();
+      drawCharts();
+    }
+
+    window.onload = function () {
+      updateCalc();
+      renderAll();
+    };
+  </script>
+</body>
+</html>
